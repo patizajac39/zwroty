@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Protokół anulowania sprzedaży</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400&display=swap">
+<style>
+:root{--bg:#eceae6;--panel:#fff;--ink:#1d1d1f;--mute:#6b6b70;--line:#d6d3cc;--accent:#1d1d1f}
+@media (prefers-color-scheme: dark){:root{--bg:#1b1b1d;--panel:#26262a;--ink:#f2f2f2;--mute:#a0a0a8;--line:#3a3a40;--accent:#f2f2f2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Segoe UI",Arial,sans-serif}
+.app{display:grid;grid-template-columns:380px 1fr;gap:20px;padding:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto}
+h1{font:600 18px "Segoe UI",Arial;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 14px}
+label{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 3px}
+input,textarea{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--ink);font:inherit}
+input:focus,textarea:focus,button:focus-visible{outline:2px solid #3b82f6;outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.item{border:1px solid var(--line);border-radius:6px;padding:10px;margin-top:10px}
+.item h3{font:600 13px "Segoe UI",Arial;margin:0 0 2px;display:flex;justify-content:space-between;align-items:center}
+button{font:inherit;cursor:pointer;border-radius:5px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 11px}
+button.main{background:var(--accent);color:var(--bg);border-color:var(--accent);width:100%;margin-top:16px;padding:11px;font-weight:600}
+button.rm{padding:2px 8px;font-size:12px}
+.tot{margin-top:12px;font-size:13px;color:var(--mute)}
+.tot b{color:var(--ink)}
+.stage{overflow:auto;display:flex;justify-content:center}
+#sheet{width:210mm;min-height:297mm;background:#fff;color:#000;padding:11mm 11mm 8mm;font-family:"Times New Roman",serif;box-shadow:0 2px 14px rgba(0,0,0,.25);flex:none;zoom:var(--z,1)}
+/* ---- dokument ---- */
+.top{display:flex;gap:3.9mm;height:31mm;align-items:flex-start}
+.logo{width:47.4mm;height:31mm;border:.3mm solid #000;display:flex;align-items:center;justify-content:center;font:400 9.6mm "Bodoni Moda",Didot,"Bodoni MT","Times New Roman",serif;padding-top:1.2mm}
+.logo span{display:inline-block;transform:scaleX(.74);white-space:nowrap}
+.tr{flex:1;display:flex;flex-direction:column}
+.datebox{border:.3mm solid #000;height:11mm;padding:.8mm 2.8mm;text-align:right;font:9pt/1.15 "Times New Roman",serif}
+.datebox div{font:italic 12pt/1.2 "Times New Roman",serif;margin-top:.6mm}
+.datebox div span{display:inline-block;border-bottom:.3mm dotted #888;padding-bottom:.4mm;color:#0a6ec8}
+.title{background:#000;color:#fff;text-align:center;font-weight:bold;font-size:13pt;line-height:1.15;margin-top:4mm;padding:0;height:13.5mm;display:flex;align-items:center;justify-content:center}
+.why{margin:1.5mm 3mm 0 50mm;font:9.5pt/1.2 "Times New Roman",serif}
+.why .v{font:italic 12pt "Times New Roman",serif;border-bottom:.3mm dotted #888;min-height:6mm;padding-top:1mm;margin-top:.5mm;color:#0a6ec8}
+table{border-collapse:collapse;width:100%;table-layout:fixed}
+.main-t{margin-top:8mm;border-collapse:separate;border-spacing:.7mm .6mm;border:.25mm solid #bdbdbd}
+.main-t tbody td:nth-child(n+2):nth-child(-n+6){color:#0a6ec8}
+.rcv{color:#0a6ec8}
+.main-t th,.main-t td{border:.25mm solid #b5b5b5;font-size:9pt;padding:0 1.2mm}
+.main-t th{background:#a9a9a9;border-color:#c8c8c8;text-align:center;font:bold 10.5pt/1.15 "Times New Roman",serif;height:6mm;padding:.6mm 1mm}
+.main-t th small{font-weight:normal;font-style:italic;font-size:9.5pt}
+.main-t td{height:6.3mm;background:#fff;text-align:right;font-size:10pt}
+.main-t td.g{background:#e0e0e0}
+.main-t td.nm{text-align:left;font:10pt/1.15 Arial,sans-serif;vertical-align:middle;word-break:break-word;padding:.8mm 1.2mm}
+.main-t td.c{text-align:center}
+.main-t td.lp{text-align:right;font-size:12pt;background:#fff}
+.g{background:#d9d9d9}
+.main-t tr.big td{height:auto}
+.main-t tr.big td.nm{height:auto}
+.bwrap{display:grid;margin-top:5mm}
+.bwrap>div{grid-area:1/1}
+.lcol{width:52.5%;z-index:2;align-self:start}
+.rcol{z-index:1}
+.uwb{border:.3mm solid #000;height:23mm;padding:1.5mm 2.5mm}
+.uwb small{font:6.5pt "Times New Roman",serif;display:block}
+.uwb div{font:italic 10.5pt/1.3 "Times New Roman",serif;margin-top:3.5mm;white-space:pre-wrap;color:#0a6ec8}
+.gbox{background:#c4c4c4;border:.3mm solid #444;margin-top:4.8mm;padding:2.5mm 4mm;font:10.5pt "Times New Roman",serif}
+.gbox>div{display:grid;grid-template-columns:67% 1fr;align-items:end;height:4.5mm;margin:2mm 0;line-height:1}
+.gbox>div>span{display:flex;align-items:flex-end;gap:1.5mm;white-space:nowrap}
+.gbox span.d{flex:1;min-width:0;height:4.2mm;border-bottom:.3mm dotted #444;text-align:right;font-size:9.5pt;line-height:4mm}
+.par{margin-top:4.2mm;font:bold 12pt "Times New Roman",serif}
+.par .rcv{font-weight:normal}
+.dots{border-bottom:.3mm dotted #888;height:8.2mm}
+.dots.pob{display:flex;align-items:flex-end;font:12pt "Times New Roman",serif;color:#0a6ec8;padding-bottom:.4mm}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);margin-top:12px;cursor:pointer}
+.chk input{width:auto;margin:0}
+.modes{display:flex;gap:8px;margin-bottom:6px}
+.mode{flex:1}
+.mode.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.nrow{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px}
+.nrow input{flex:1;min-width:0}
+.nrow span{white-space:nowrap;color:var(--mute)}
+.zest{position:relative}
+.zest table{border-collapse:separate;border-spacing:.7mm .6mm;border:.25mm solid transparent;table-layout:fixed;width:100%}
+.zest td,.zest th{border:.25mm solid #aaa;background:#fff;height:5mm;font-size:9.5pt;text-align:right;padding:0 1.2mm;line-height:1}
+.zest td.g{background:#e0e0e0}
+.zest td.ex,.zest td.bl{background:none;border:0;padding:0}
+.zest td.lb{background:none;border:0;text-align:center;font:bold 8pt "Times New Roman",serif;height:5mm}
+.zest td.dark{background:#b3b3b3;border-color:#b3b3b3}
+.zest td.p{text-align:left;font-size:9pt;padding:0 .8mm}
+.zest th{background:#a9a9a9;border-color:#555;padding:0;text-align:center;position:relative}
+.zest th::before{content:"";position:absolute;left:-5.1mm;top:-.25mm;bottom:-.25mm;width:5.1mm;background:#a9a9a9;border:.25mm solid #555;border-right:0}
+.zest th span{display:inline-block;position:relative;left:-2.5mm;writing-mode:vertical-rl;transform:rotate(180deg);font:bold 7.6pt/1.25 "Times New Roman",serif;white-space:nowrap;text-align:center}
+.zfr{position:absolute;left:54.4%;top:0;bottom:0;width:23%;border:.3mm solid #000;pointer-events:none}
+.gbar{position:absolute;left:54.4%;right:0;top:0;bottom:0;background:#a9a9a9;border:.3mm solid #444}
+.t3{margin-top:4.4mm}
+.t3 table{position:relative;z-index:1}
+.sign{border:.3mm solid #000;height:30.7mm;margin:5mm 0 0 54.4%;position:relative;font:9pt "Times New Roman",serif}
+.sign span{position:absolute;bottom:1.2mm}
+@media (max-width:900px){.app{grid-template-columns:1fr}.panel{position:static;max-height:none}}
+@media print{
+ @page{size:A4;margin:0}
+ body{background:#fff}
+ .app{display:block;padding:0}
+ .panel{display:none}
+ .stage{display:block;overflow:visible}
+ #sheet{box-shadow:none;zoom:1;width:210mm;height:297mm;margin:0}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<div class="app">
+ <div class="panel">
+  <h1>Protokół anulowania sprzedaży</h1>
+  <p class="sub">Wypełnij pola – kwoty liczą się same.</p>
+  <div class="row" style="grid-template-columns:1fr 1fr">
+   <div><label for="date">Data</label><input id="date" type="date"></div>
+   <div><label for="rno">Numer zwrotu</label><input id="rno"></div>
+  </div>
+  <label for="why">Przyczyna anulowania sprzedaży</label>
+  <input id="why">
+  <div id="items"></div>
+  <button id="add" style="margin-top:10px">+ Dodaj pozycję</button>
+  <label for="note">Uwagi</label>
+  <div class="modes"><button type="button" id="mAl" class="mode">Allegro</button><button type="button" id="mSt" class="mode">Strona</button></div><div id="nfields"></div>
+  <textarea id="note" rows="2"></textarea>
+  <label for="rec">Załączono paragon nr</label>
+  <input id="rec">
+  <label class="chk"><input type="checkbox" id="pob"> Pobranie</label>
+  <div class="tot" id="tot"></div>
+  <button class="main" id="pdf">Zapisz jako PDF</button>
+  <p class="sub" style="margin-top:8px">W oknie drukowania wybierz „Zapisz jako PDF”, rozmiar A4, skala 100%, bez nagłówków i stopek.</p>
+ </div>
+ <div class="stage"><div id="sheet"></div></div>
+</div>
+<script>
+const S={date:'',rno:'',why:'',note:'',rec:'',items:[{name:'',unit:'Szt.',qty:'1',price:''}]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?0:n};
+const zl=g=>String(Math.trunc(g/100)).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
+const gr=g=>String(Math.abs(g)%100).padStart(2,'0');
+function calc(it){const gross=Math.round(num(it.qty)*Math.round(num(it.price)*100));const tax=Math.round(gross*23/123);return{gross,tax,net:gross-tax}}
+function fmtDate(v){if(!v)return'';const[y,m,d]=v.split('-');return d+'.'+m+'.'+y}
+function totals(){let t={gross:0,tax:0,net:0};S.items.forEach(i=>{const c=calc(i);t.gross+=c.gross;t.tax+=c.tax;t.net+=c.net});return t}
+const cell=(g,cls='')=>`<td>${g?zl(g):''}</td><td class="g">${g?gr(g):''}</td>`;
+function money(g,show){return show?`<td>${zl(g)}</td><td class="g">${gr(g)}</td>`:`<td></td><td class="g"></td>`}
+function render(){
+ const t=totals();const used=S.items.filter(i=>i.name||num(i.price));
+ let rows='';
+ for(let n=0;n<10;n++){
+  const it=S.items[n];const has=it&&(it.name||num(it.price));
+  if(has){const c=calc(it);const big=it.name.length>34;
+   rows+=`<tr class="${big?'big':''}"><td class="lp">${n+1}.</td><td class="nm">${esc(it.name)}</td><td class="c">${esc(it.unit)}</td><td class="c">${esc(it.qty)}</td>${money(Math.round(num(it.price)*100),1)}${money(c.gross,1)}<td class="c">23</td>${money(c.tax,1)}${money(c.net,1)}</tr>`;}
+  else rows+=`<tr><td class="lp">${n+1}.</td><td></td><td></td><td></td><td></td><td class="g"></td><td></td><td class="g"></td><td></td><td></td><td class="g"></td><td></td><td class="g"></td></tr>`;
+ }
+ const any=t.gross>0;
+ const E='<td></td><td class="g"></td>';
+ const m=(g,on)=>on?money(g,1):E;
+ const fm=g=>any?zl(g)+','+gr(g):'';
+ const W=[4.5,33.1,6.5,5,8,4.5,7.8,4,4,7.3,4,7.3,4];
+ const CG='<colgroup>'+W.map(w=>`<col style="width:${w}%">`).join('')+'</colgroup>';
+ const zr=`<tr><td class="ex" colspan="5" rowspan="6"></td><th rowspan="6"><span>Zestawienie sprzedaży<br>wg stawek podatku</span></th>${m(t.gross,any)}<td class="p">23%</td>${m(t.tax,any)}${m(t.net,any)}</tr><tr>${E}<td class="p">8%</td>${E}${E}</tr><tr>${E}<td class="p">5%</td>${E}${E}</tr><tr>${E}<td class="p">0%</td><td class="dark" colspan="2" rowspan="2"></td>${E}</tr><tr>${E}<td class="p" style="text-align:center">zw</td>${E}</tr><tr>${E}<td class="p"></td>${E}${E}</tr>`;
+ const tb=`<tr><td class="ex" colspan="5" rowspan="2"></td><td class="bl"></td><td>${any?zl(t.gross):''}</td><td class="g">${any?gr(t.gross):''}</td><td class="bl"></td><td>${any?zl(t.tax):''}</td><td class="g">${any?gr(t.tax):''}</td><td>${any?zl(t.net):''}</td><td class="g">${any?gr(t.net):''}</td></tr><tr><td class="lb" colspan="8">ŁĄCZNA WARTOŚĆ PROTOKOŁU</td></tr>`;
+ $('sheet').innerHTML=`
+ <div class="top"><div class="logo"><span>VENIZZE</span></div>
+  <div class="tr"><div class="datebox">Miejscowość i data<div><span>Gorlice, ${esc(fmtDate(S.date))}</span></div></div>
+  <div class="title">PROTOKÓŁ ANULOWANIA SPRZEDAŻY<br>Z KASY FISKALNEJ NR ${esc(S.rno)||'X'}</div></div></div>
+ <div class="why">Przyczyna anulowania sprzedaży:<div class="v">${esc(S.why)}</div></div>
+ <table class="main-t">${CG}
+ <thead><tr><th rowspan="2">Lp</th><th rowspan="2">Nazwa towaru lub usługi<br><small>(zakres wykonanych usług)</small></th><th rowspan="2">Miara<br><small>(symb. j.m.)</small></th><th rowspan="2">Ilość</th><th colspan="2">Cena jednostkowa z podatkiem</th><th colspan="2">Wartość z podatkiem</th><th colspan="3">W TYM PODATEK</th><th colspan="2">Wartość bez podatku</th></tr>
+ <tr><th>zł</th><th>gr</th><th>zł</th><th>gr</th><th>%</th><th>zł</th><th>gr</th><th>zł</th><th>gr</th></tr></thead>
+ <tbody>${rows}</tbody></table>
+ <div class="bwrap">
+  <div class="rcol">
+   <div class="zest"><div class="zfr"></div><table>${CG}<tbody>${zr}</tbody></table></div>
+   <div class="zest t3"><div class="gbar"></div><table>${CG}<tbody>${tb}</tbody></table></div>
+   <div class="sign"><span style="left:2mm">Wystawił:</span><span style="right:2mm">Zatwierdził:</span></div>
+  </div>
+  <div class="lcol">
+   <div class="uwb"><small>Uwagi:</small><div>${esc(noteText())}</div></div>
+   <div class="gbox"><div>Zmniejszenie sprzedaży brutto: <span>kwota zł <span class="d"></span></span></div><div>Zmniejszenie podatku PTU: <span>kwota zł <span class="d"></span></span></div><div>Zmniejszenie wartości sprzedaży netto <span>kwota zł <span class="d"></span></span></div></div>
+   <div class="par"><b>Załączono paragon nr:</b> <span class="rcv">${esc(S.rec)}</span></div><div class="dots"></div><div class="dots pob">${S.pob?'Pobranie':''}</div><div class="dots"></div>
+  </div>
+ </div>`;
+ $('tot').innerHTML=any?`Brutto <b>${zl(t.gross)},${gr(t.gross)} zł</b> · VAT 23% <b>${zl(t.tax)},${gr(t.tax)} zł</b> · Netto <b>${zl(t.net)},${gr(t.net)} zł</b>`:'';
+}
+function drawItems(){
+ $('items').innerHTML=S.items.map((it,i)=>`<div class="item"><h3>Pozycja ${i+1}${S.items.length>1?`<button class="rm" data-rm="${i}">Usuń</button>`:''}</h3>
+ <label>Nazwa towaru</label><input data-i="${i}" data-k="name" value="${esc(it.name)}">
+ <div class="row"><div><label>Miara</label><input data-i="${i}" data-k="unit" value="${esc(it.unit)}"></div><div><label>Ilość</label><input data-i="${i}" data-k="qty" inputmode="decimal" value="${esc(it.qty)}"></div><div><label>Cena z VAT</label><input data-i="${i}" data-k="price" inputmode="decimal" value="${esc(it.price)}"></div></div></div>`).join('');
+}
+$('items').addEventListener('input',e=>{const d=e.target.dataset;if(d.k){S.items[d.i][d.k]=e.target.value;render()}});
+$('items').addEventListener('click',e=>{const r=e.target.dataset.rm;if(r!==undefined){S.items.splice(+r,1);drawItems();render()}});
+$('add').onclick=()=>{if(S.items.length<10){S.items.push({name:'',unit:'Szt.',qty:'1',price:''});drawItems();render()}};
+['date','rno','why','note','rec'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;render()}));
+function noteText(){
+ if(S.mode==='allegro')return 'Zamówienie nr '+(S.n1||'')+'\n(Numer zwrotu '+(S.n2||'')+')';
+ if(S.mode==='strona')return 'Zamówienie nr '+(S.n1||'')+'\n(Zamówienie nr '+(S.n2||'')+' -> numer ze strony)';
+ return S.note;
+}
+function drawMode(){
+ $('mAl').classList.toggle('on',S.mode==='allegro');$('mSt').classList.toggle('on',S.mode==='strona');
+ $('note').style.display=S.mode?'none':'block';
+ const f=$('nfields');
+ if(!S.mode){f.innerHTML='';return}
+ const p=S.mode==='allegro'?['(Numer zwrotu',')']:['(Zamówienie nr','-&gt; numer ze strony)'];
+ f.innerHTML=`<div class="nrow"><span>Zamówienie nr</span><input id="n1" value="${esc(S.n1||'')}"></div><div class="nrow"><span>${p[0]}</span><input id="n2" value="${esc(S.n2||'')}"><span>${p[1]}</span></div>`;
+ $('n1').oninput=e=>{S.n1=e.target.value;render()};
+ $('n2').oninput=e=>{S.n2=e.target.value;render()};
+}
+$('mAl').onclick=()=>{S.mode=S.mode==='allegro'?'':'allegro';drawMode();render()};
+$('mSt').onclick=()=>{S.mode=S.mode==='strona'?'':'strona';drawMode();render()};
+$('pob').addEventListener('change',e=>{S.pob=e.target.checked;render()});
+$('pdf').onclick=()=>window.print();
+const d=new Date();S.date=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');$('date').value=S.date;
+function fit(){const w=document.querySelector('.stage').clientWidth;$('sheet').style.setProperty('--z',Math.min(1,(w-4)/794));}
+addEventListener('resize',fit);
+drawItems();render();fit();
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+</body>
+</html>
